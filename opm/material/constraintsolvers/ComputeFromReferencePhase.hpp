@@ -145,24 +145,6 @@ public:
             if (phaseIdx == refPhaseIdx)
                 continue; // reference phase is already calculated
 
-            if (phaseIdx == FluidSystem::waterPhaseIdx) {
-                for (unsigned compIdx = 0; compIdx < numComponents; ++compIdx) {
-                    if (compIdx == FluidSystem::Comp2Idx)
-                        fluidState.setMoleFraction(phaseIdx, compIdx, 0.99998);
-                    else
-                        fluidState.setMoleFraction(phaseIdx, compIdx, 0.00001);
-
-                    paramCache.updatePhase(fluidState, phaseIdx);
-                    paramCache.updateAll(fluidState);
-                    const Evaluation& rho = FluidSystem::density(fluidState, paramCache, phaseIdx);
-                    fluidState.setDensity(phaseIdx, rho);
-
-                    const Evaluation& phi = FluidSystem::fugacityCoefficient(fluidState, paramCache, phaseIdx, compIdx);
-                    fluidState.setFugacityCoefficient(phaseIdx, compIdx, phi);
-                    paramCache.updatePhase(fluidState, phaseIdx);
-                }
-
-            } else {
             ComponentVector fugVec;
             for (unsigned compIdx = 0; compIdx < numComponents; ++compIdx) {
                 const auto& fug = fluidState.fugacity(refPhaseIdx, compIdx);
@@ -171,7 +153,7 @@ public:
 
             CompositionFromFugacities::solve(fluidState, paramCache, phaseIdx, fugVec);
 
-            }
+
             if (setViscosity)
                 fluidState.setViscosity(phaseIdx,
                                         FluidSystem::viscosity(fluidState,
