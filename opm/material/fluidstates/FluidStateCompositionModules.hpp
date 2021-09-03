@@ -171,7 +171,7 @@ public:
              K_[compIdx] = value;
      }
 
-    void setKwilson(unsigned compIdx, const Scalar& value)
+    void setKwilson(unsigned compIdx)
     {
         K_[compIdx] = wilsonK_(compIdx);
     }
