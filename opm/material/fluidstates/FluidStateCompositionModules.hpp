@@ -67,33 +67,6 @@ public:
     const Scalar& moleFraction(unsigned phaseIdx, unsigned compIdx) const
     { return moleFraction_[phaseIdx][compIdx]; }
 
-    const Scalar& Kvalue(unsigned compIdx) const
-    { return K_[compIdx]; }
-
-    /*!
-     * \brief Set the K value of a component [-]
-     */
-    void setKvalue(unsigned compIdx,bool useWilson, const Scalar& value)
-    { 
-        if (useWilson)
-            K_[compIdx] = wilsonK_(compIdx);
-        else {
-            K_[compIdx] = value;
-        }    
-    }
-
-    /*!
-     * \brief The L value of a composition [-]
-     */
-    const Scalar& Lvalue(unsigned /*phaseIdx*/) const
-    { return L_; }
-
-    /*!
-     * \brief Set the L value [-]
-     */
-    void setLvalue(const Scalar& value)
-    { L_ = value; }
-
     /*!
      * \brief The mass fraction of a component in a phase []
      */
@@ -152,23 +125,6 @@ public:
         }
     }
 
-
-    /*!
-    * \brief Wilson formula to calculate K
-    *
-    */
-    Scalar wilsonK_(unsigned compIdx) const 
-    {
-        const auto& acf = FluidSystem::acentricFactor(compIdx);
-        const auto& T_crit = FluidSystem::criticalTemperature(compIdx);
-        const auto& T = asImp_().temperature(0);
-        const auto& p_crit = FluidSystem::criticalPressure(compIdx);
-        const auto& p = asImp_().pressure(0); //for now assume no capillary pressure
-
-        const auto& tmp = Opm::exp(5.3727 * (1+acf) * (1-T_crit/T)) * (p_crit/p);
-        return tmp;
-    }
-
     /*!
      * \brief Retrieve all parameters from an arbitrary fluid
      *        state.
@@ -204,15 +160,60 @@ public:
         Valgrind::CheckDefined(sumMoleFractions_);
     }
 
+    const Scalar& K(unsigned compIdx) const
+     { return K_[compIdx]; }
+
+     /*!
+      * \brief Set the K value of a component [-]
+      */
+     void setKvalue(unsigned compIdx,bool useWilson, const Scalar& value)
+     { 
+             K_[compIdx] = value;
+     }
+
+    void setKwilson(unsigned compIdx, const Scalar& value)
+    {
+        K_[compIdx] = wilsonK_(compIdx);
+    }
+
+      /*!
+       * \brief The L value of a composition [-]
+       */
+      const Scalar& L(unsigned /*phaseIdx*/) const
+      { return L_; }
+
+      /*!
+       * \brief Set the L value [-]
+       */
+      void setLvalue(const Scalar& value)
+      { L_ = value; }
+
+        /*!
+    * \brief Wilson formula to calculate K
+    *
+    */
+    Scalar wilsonK_(unsigned compIdx) const 
+    {
+        const auto& acf = FluidSystem::acentricFactor(compIdx);
+        const auto& T_crit = FluidSystem::criticalTemperature(compIdx);
+        const auto& T = asImp_().temperature(0);
+        const auto& p_crit = FluidSystem::criticalPressure(compIdx);
+        const auto& p = asImp_().pressure(0); //for now assume no capillary pressure
+
+        const auto& tmp = Opm::exp(5.3727 * (1+acf) * (1-T_crit/T)) * (p_crit/p);
+        return tmp;
+    }
+
+
 protected:
     const Implementation& asImp_() const
     { return *static_cast<const Implementation*>(this); }
 
     std::array<std::array<Scalar,numComponents>,numPhases> moleFraction_;
-    std::array<Scalar,numComponents> K_;
-    Scalar L_;
     std::array<Scalar,numPhases> averageMolarMass_;
     std::array<Scalar,numPhases> sumMoleFractions_;
+    std::array<Scalar,numComponents> K_;
+    Scalar L_;
 };
 
 /*!
