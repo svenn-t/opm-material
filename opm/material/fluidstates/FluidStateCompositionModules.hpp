@@ -166,15 +166,11 @@ public:
      /*!
       * \brief Set the K value of a component [-]
       */
-     void setKvalue(unsigned compIdx,bool useWilson, const Scalar& value)
+     void setKvalue(unsigned compIdx, const Scalar& value)
      { 
              K_[compIdx] = value;
      }
 
-    void setKwilson(unsigned compIdx)
-    {
-        K_[compIdx] = wilsonK_(compIdx);
-    }
 
       /*!
        * \brief The L value of a composition [-]
@@ -187,23 +183,6 @@ public:
        */
       void setLvalue(const Scalar& value)
       { L_ = value; }
-
-        /*!
-    * \brief Wilson formula to calculate K
-    *
-    */
-    Scalar wilsonK_(unsigned compIdx) const 
-    {
-        const auto& acf = FluidSystem::acentricFactor(compIdx);
-        const auto& T_crit = FluidSystem::criticalTemperature(compIdx);
-        const auto& T = asImp_().temperature(0);
-        const auto& p_crit = FluidSystem::criticalPressure(compIdx);
-        const auto& p = asImp_().pressure(0); //for now assume no capillary pressure
-
-        const auto& tmp = Opm::exp(5.3727 * (1+acf) * (1-T_crit/T)) * (p_crit/p);
-        return tmp;
-    }
-
 
 protected:
     const Implementation& asImp_() const
