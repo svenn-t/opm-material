@@ -186,7 +186,10 @@ public:
         Valgrind::CheckDefined(a2);
         Valgrind::CheckDefined(a3);
         Valgrind::CheckDefined(a4);
-        int numSol = invertCubicPolynomial(Z, a1, a2, a3, a4);
+        // std::cout << "Cubic params : " << a1 << " " << a2 << " " << a3 << " " << a4 << std::endl;
+        // int numSol = invertCubicPolynomial(Z, a1, a2, a3, a4);
+        int numSol = cubicRoots(Z, a1, a2, a3, a4);
+        // std::cout << "Z = " << Z[0] << " " <<  Z[1] << " " << Z[2] << std::endl;
         if (numSol == 3) {
             // the EOS has three intersections with the pressure,
             // i.e. the molar volume of gas is the largest one and the
@@ -200,7 +203,7 @@ public:
             // the EOS only has one intersection with the pressure,
             // for the other phase, we take the extremum of the EOS
             // with the largest distance from the intersection.
-            Evaluation VmCubic = Z[0]*RT/p;
+            Evaluation VmCubic = Opm::max(1e-7, Z[0]*RT/p);
             Vm = VmCubic;
 
             // find the extrema (if they are present)
