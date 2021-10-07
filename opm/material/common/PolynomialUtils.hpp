@@ -351,12 +351,12 @@ unsigned cubicRoots(SolContainer* sol,
     if (discr < 0.0) {
         // Find three real roots of a depressed cubic, using the trigonometric method
         // Help calculation
-        Scalar theta = (1.0 / 3.0) * Opm::acos( ((3.0 * q) / (2.0 * p)) * Opm::sqrt(-3.0 / p) );
+        Scalar theta = (1.0 / 3.0) * acos( ((3.0 * q) / (2.0 * p)) * sqrt(-3.0 / p) );
 
         // Calculate the three roots
-        sol[0] = 2.0 * Opm::sqrt(-p / 3.0) * Opm::cos( theta );
-        sol[1] = 2.0 * Opm::sqrt(-p / 3.0) * Opm::cos( theta - ((2.0 * M_PI) / 3.0) );
-        sol[2] = 2.0 * Opm::sqrt(-p / 3.0) * Opm::cos( theta - ((4.0 * M_PI) / 3.0) );
+        sol[0] = 2.0 * sqrt(-p / 3.0) * cos( theta );
+        sol[1] = 2.0 * sqrt(-p / 3.0) * cos( theta - ((2.0 * M_PI) / 3.0) );
+        sol[2] = 2.0 * sqrt(-p / 3.0) * cos( theta - ((4.0 * M_PI) / 3.0) );
 
         // Sort in ascending order
         std::sort(sol, sol + 3);
@@ -371,16 +371,16 @@ unsigned cubicRoots(SolContainer* sol,
         Scalar t;
         if (p < 0) {
             // Help calculation
-            Scalar theta = (1.0 / 3.0) * Opm::acosh( ((-3.0 * Opm::abs(q)) / (2.0 * p)) * Opm::sqrt(-3.0 / p) );
+            Scalar theta = (1.0 / 3.0) * acosh( ((-3.0 * abs(q)) / (2.0 * p)) * sqrt(-3.0 / p) );
 
             // Root
-            t = ( (-2.0 * Opm::abs(q)) / q ) * Opm::sqrt(-p / 3.0) * Opm::cosh(theta);
+            t = ( (-2.0 * abs(q)) / q ) * sqrt(-p / 3.0) * cosh(theta);
         }
         else if (p > 0) {
             // Help calculation
-            Scalar theta = (1.0 / 3.0) * Opm::asinh( ((3.0 * q) / (2.0 * p)) * Opm::sqrt(3.0 / p) );
+            Scalar theta = (1.0 / 3.0) * asinh( ((3.0 * q) / (2.0 * p)) * sqrt(3.0 / p) );
             // Root
-            t = -2.0 * Opm::sqrt(p / 3.0) * Opm::sinh(theta);
+            t = -2.0 * sqrt(p / 3.0) * sinh(theta);
 
         }
         else {
