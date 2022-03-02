@@ -88,7 +88,7 @@ enum class GasPvtApproach {
     WetHumidGasPvt,
     WetGasPvt,
     ThermalGasPvt,
-    Co2GasPvt
+    Co2GasPvt,
     H2GasPvt
 };
 
@@ -433,17 +433,17 @@ public:
     }
 
     template <GasPvtApproach approachV>
-    typename std::enable_if<approachV == GasPvtApproach::H2GasPvt, H2GasPvt<Scalar> >::type& getRealPvt()
-    {
-        assert(gasPvtApproach() == approachV);
-        return *static_cast<H2GasPvt<Scalar>* >(realGasPvt_);
-    }
-
-    template <GasPvtApproach approachV>
     typename std::enable_if<approachV == GasPvtApproach::Co2GasPvt, const Co2GasPvt<Scalar> >::type& getRealPvt() const
     {
         assert(gasPvtApproach() == approachV);
         return *static_cast<const Co2GasPvt<Scalar>* >(realGasPvt_);
+    }
+
+    template <GasPvtApproach approachV>
+    typename std::enable_if<approachV == GasPvtApproach::H2GasPvt, H2GasPvt<Scalar> >::type& getRealPvt()
+    {
+        assert(gasPvtApproach() == approachV);
+        return *static_cast<H2GasPvt<Scalar>* >(realGasPvt_);
     }
 
     template <GasPvtApproach approachV>
