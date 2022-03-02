@@ -32,6 +32,7 @@
 #include "blackoilpvt/GasPvtMultiplexer.hpp"
 #include "blackoilpvt/WaterPvtMultiplexer.hpp"
 #include "blackoilpvt/BrineCo2Pvt.hpp"
+#include "blackoilpvt/BrineH2Pvt.hpp"
 
 #include <opm/material/fluidsystems/BaseFluidSystem.hpp>
 #include <opm/material/Constants.hpp>
@@ -284,6 +285,17 @@ public:
             for (unsigned regionIdx = 0; regionIdx < numRegions; ++regionIdx) {
                 molarMass_[regionIdx][oilCompIdx] = BrineCo2Pvt<Scalar>::Brine::molarMass();
                 molarMass_[regionIdx][gasCompIdx] = BrineCo2Pvt<Scalar>::CO2::molarMass();
+            }
+        }
+
+        // use molarMass of H2 and Brine as default
+        // when we are using the the H2STORE option
+        // NB the oil component is used internally for
+        // brine
+        if (eclState.runspec().h2Storage()) {
+            for (unsigned regionIdx = 0; regionIdx < numRegions; ++regionIdx) {
+                molarMass_[regionIdx][oilCompIdx] = BrineH2Pvt<Scalar>::Brine::molarMass();
+                molarMass_[regionIdx][gasCompIdx] = BrineH2Pvt<Scalar>::H2::molarMass();
             }
         }
 

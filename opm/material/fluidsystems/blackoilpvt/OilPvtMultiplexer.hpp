@@ -32,6 +32,7 @@
 #include "LiveOilPvt.hpp"
 #include "OilPvtThermal.hpp"
 #include "BrineCo2Pvt.hpp"
+#include "BrineH2Pvt.hpp"
 
 #if HAVE_ECL_INPUT
 #include <opm/input/eclipse/EclipseState/EclipseState.hpp>
@@ -66,6 +67,11 @@ namespace Opm {
         codeToCall;                                                                  \
         break;                                                                       \
     }                                                                                \
+    case OilPvtApproach::BrineH2Pvt: {                                              \
+        auto& pvtImpl = getRealPvt<OilPvtApproach::BrineH2Pvt>();                   \
+        codeToCall;                                                                  \
+        break;                                                                       \
+    }                                                                                \
     case OilPvtApproach::NoOilPvt:                                                   \
         throw std::logic_error("Not implemented: Oil PVT of this deck!");            \
     }                                                                                \
@@ -76,7 +82,8 @@ enum class OilPvtApproach {
     DeadOilPvt,
     ConstantCompressibilityOilPvt,
     ThermalOilPvt,
-    BrineCo2Pvt
+    BrineCo2Pvt,
+    BrineH2Pvt
 };
 
 /*!
@@ -134,6 +141,10 @@ public:
             delete &getRealPvt<OilPvtApproach::BrineCo2Pvt>();
             break;
         }
+        case OilPvtApproach::BrineH2Pvt: {
+            delete &getRealPvt<OilPvtApproach::BrineH2Pvt>();
+            break;
+        }
 
         case OilPvtApproach::NoOilPvt:
             break;
@@ -154,6 +165,9 @@ public:
         // when a proper gas-water simulator is supported
         if (eclState.runspec().co2Storage())
             setApproach(OilPvtApproach::BrineCo2Pvt);
+        // TODO move the BrineH2 approach to the waterPvtMultiplexer when a proper gas-water simulator is supported
+        if (eclState.runspec().h2Storage())
+            setApproach(OilPvtApproach::BrineH2Pvt);
         else if (enableThermal && eclState.getSimulationConfig().isThermal())
             setApproach(OilPvtApproach::ThermalOilPvt);
         else if (!eclState.getTableManager().getPvcdoTable().empty())
@@ -298,6 +312,10 @@ public:
             realOilPvt_ = new BrineCo2Pvt<Scalar>;
             break;
 
+        case OilPvtApproach::BrineH2Pvt:
+            realOilPvt_ = new BrineH2Pvt<Scalar>;
+            break;
+
         case OilPvtApproach::NoOilPvt:
             throw std::logic_error("Not implemented: Oil PVT of this deck!");
         }
@@ -378,10 +396,24 @@ public:
     }
 
     template <OilPvtApproach approachV>
+    typename std::enable_if<approachV == OilPvtApproach::BrineH2Pvt, BrineH2Pvt<Scalar> >::type& getRealPvt()
+    {
+        assert(approach() == approachV);
+        return *static_cast<BrineH2Pvt<Scalar>* >(realOilPvt_);
+    }
+
+    template <OilPvtApproach approachV>
     typename std::enable_if<approachV == OilPvtApproach::BrineCo2Pvt, const BrineCo2Pvt<Scalar> >::type& getRealPvt() const
     {
         assert(approach() == approachV);
         return *static_cast<const BrineCo2Pvt<Scalar>* >(realOilPvt_);
+    }
+
+    template <OilPvtApproach approachV>
+    typename std::enable_if<approachV == OilPvtApproach::BrineH2Pvt, const BrineH2Pvt<Scalar> >::type& getRealPvt() const
+    {
+        assert(approach() == approachV);
+        return *static_cast<const BrineH2Pvt<Scalar>* >(realOilPvt_);
     }
 
     const void* realOilPvt() const { return realOilPvt_; }
@@ -407,6 +439,9 @@ public:
         case OilPvtApproach::BrineCo2Pvt:
             return *static_cast<const BrineCo2Pvt<Scalar>*>(realOilPvt_) ==
                     *static_cast<const BrineCo2Pvt<Scalar>*>(data.realOilPvt_);
+        case OilPvtApproach::BrineH2Pvt:
+            return *static_cast<const BrineH2Pvt<Scalar>*>(realOilPvt_) ==
+                    *static_cast<const BrineH2Pvt<Scalar>*>(data.realOilPvt_);
         default:
             return true;
         }
@@ -430,6 +465,9 @@ public:
             break;
         case OilPvtApproach::BrineCo2Pvt:
             realOilPvt_ = new BrineCo2Pvt<Scalar>(*static_cast<const BrineCo2Pvt<Scalar>*>(data.realOilPvt_));
+            break;
+        case OilPvtApproach::BrineH2Pvt:
+            realOilPvt_ = new BrineH2Pvt<Scalar>(*static_cast<const BrineH2Pvt<Scalar>*>(data.realOilPvt_));
             break;
         default:
             break;

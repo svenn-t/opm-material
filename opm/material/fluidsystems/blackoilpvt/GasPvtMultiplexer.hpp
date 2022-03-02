@@ -33,6 +33,7 @@
 #include "WetGasPvt.hpp"
 #include "GasPvtThermal.hpp"
 #include "Co2GasPvt.hpp"
+#include "H2GasPvt.hpp"
 
 #if HAVE_ECL_INPUT
 #include <opm/input/eclipse/EclipseState/EclipseState.hpp>
@@ -71,6 +72,11 @@ namespace Opm {
         codeToCall;                                                       \
         break;                                                            \
     }                                                                     \
+    case GasPvtApproach::H2GasPvt: {                                     \
+        auto& pvtImpl = getRealPvt<GasPvtApproach::H2GasPvt>();          \
+        codeToCall;                                                       \
+        break;                                                            \
+    }                                                                     \
     case GasPvtApproach::NoGasPvt:                                        \
         throw std::logic_error("Not implemented: Gas PVT of this deck!"); \
     } \
@@ -83,6 +89,7 @@ enum class GasPvtApproach {
     WetGasPvt,
     ThermalGasPvt,
     Co2GasPvt
+    H2GasPvt
 };
 
 /*!
@@ -142,6 +149,10 @@ public:
             delete &getRealPvt<GasPvtApproach::Co2GasPvt>();
             break;
         }
+        case GasPvtApproach::H2GasPvt: {
+            delete &getRealPvt<GasPvtApproach::H2GasPvt>();
+            break;
+        }
         case GasPvtApproach::NoGasPvt:
             break;
         }
@@ -159,6 +170,8 @@ public:
             return;
         if (eclState.runspec().co2Storage())
             setApproach(GasPvtApproach::Co2GasPvt);
+        else if (eclState.runspec().h2Storage())
+            setApproach(GasPvtApproach::H2GasPvt);
         else if (enableThermal && eclState.getSimulationConfig().isThermal())
             setApproach(GasPvtApproach::ThermalGasPvt);
         else if (!eclState.getTableManager().getPvtgwTables().empty() && !eclState.getTableManager().getPvtgTables().empty())
@@ -200,6 +213,10 @@ public:
 
         case GasPvtApproach::Co2GasPvt:
             realGasPvt_ = new Co2GasPvt<Scalar>;
+            break;
+
+        case GasPvtApproach::H2GasPvt:
+            realGasPvt_ = new H2GasPvt<Scalar>;
             break;
 
         case GasPvtApproach::NoGasPvt:
@@ -416,10 +433,24 @@ public:
     }
 
     template <GasPvtApproach approachV>
+    typename std::enable_if<approachV == GasPvtApproach::H2GasPvt, H2GasPvt<Scalar> >::type& getRealPvt()
+    {
+        assert(gasPvtApproach() == approachV);
+        return *static_cast<H2GasPvt<Scalar>* >(realGasPvt_);
+    }
+
+    template <GasPvtApproach approachV>
     typename std::enable_if<approachV == GasPvtApproach::Co2GasPvt, const Co2GasPvt<Scalar> >::type& getRealPvt() const
     {
         assert(gasPvtApproach() == approachV);
         return *static_cast<const Co2GasPvt<Scalar>* >(realGasPvt_);
+    }
+
+    template <GasPvtApproach approachV>
+    typename std::enable_if<approachV == GasPvtApproach::H2GasPvt, const H2GasPvt<Scalar> >::type& getRealPvt() const
+    {
+        assert(gasPvtApproach() == approachV);
+        return *static_cast<const H2GasPvt<Scalar>* >(realGasPvt_);
     }
 
     const void* realGasPvt() const { return realGasPvt_; }
@@ -448,6 +479,9 @@ public:
         case GasPvtApproach::Co2GasPvt:
             return *static_cast<const Co2GasPvt<Scalar>*>(realGasPvt_) ==
                     *static_cast<const Co2GasPvt<Scalar>*>(data.realGasPvt_);
+        case GasPvtApproach::H2GasPvt:
+            return *static_cast<const H2GasPvt<Scalar>*>(realGasPvt_) ==
+                    *static_cast<const H2GasPvt<Scalar>*>(data.realGasPvt_);
         default:
             return true;
         }
@@ -474,6 +508,9 @@ public:
             break;
         case GasPvtApproach::Co2GasPvt:
             realGasPvt_ = new Co2GasPvt<Scalar>(*static_cast<const Co2GasPvt<Scalar>*>(data.realGasPvt_));
+            break;
+        case GasPvtApproach::H2GasPvt:
+            realGasPvt_ = new H2GasPvt<Scalar>(*static_cast<const H2GasPvt<Scalar>*>(data.realGasPvt_));
             break;
         default:
             break;
