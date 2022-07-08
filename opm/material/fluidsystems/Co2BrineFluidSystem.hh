@@ -28,8 +28,7 @@
 
 #include <opm/material/fluidsystems/BaseFluidSystem.hpp>
 #include <opm/material/components/SimpleCO2.hpp>
-#include <opm/material/components/C10.hpp>
-#include <opm/material/components/C1.hpp>
+#include <opm/material/components/H2O.hpp>
 #include <opm/material/components/Brine.hpp>
 
 
@@ -60,12 +59,11 @@ namespace Opm {
 
         static constexpr int Comp0Idx = 0;
         static constexpr int Comp1Idx = 1;
-        static constexpr int Comp2Idx = 2;
+        //static constexpr int Comp2Idx = 2;
 
         // TODO: needs to be more general
         using Comp0 = Opm::SimpleCO2<Scalar>;
-        using Comp1 = Opm::Brine<Scalar>;
-
+        using Comp1 = Opm::Brine<Scalar, Opm::H2O<Scalar>>;
         template <class ValueType>
         using ParameterCache = Opm::PTFlashParameterCache<ValueType, Co2BrineFluidSystem<Scalar>>;
         using ViscosityModel = typename Opm::ViscosityModels<Scalar, Co2BrineFluidSystem<Scalar>>;
