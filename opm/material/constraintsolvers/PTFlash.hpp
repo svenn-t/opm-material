@@ -1231,10 +1231,10 @@ protected:
             }
 
         }
-        if (!newton_afterwards) {
-            throw std::runtime_error(
-                    "Successive substitution composition update did not converge within maxIterations");
-        }
+        // if (!newton_afterwards) {
+        //     throw std::runtime_error(
+        //             "Successive substitution composition update did not converge within maxIterations");
+        // }
     }
     
 };//end PTFlash
