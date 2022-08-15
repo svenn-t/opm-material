@@ -110,6 +110,9 @@ opm_add_test(test_2dtables)
 opm_add_test(test_components)
 opm_add_test(test_fluidsystems)
 opm_add_test(test_immiscibleflash)
+opm_add_test(test_reaktoro)
+
+target_link_libraries(test_reaktoro /home/AD.NORCERESEARCH.NO/svtv/miniconda3/envs/reaktoro/lib/libReaktoro.so)
 
 install(DIRECTORY doc/man1 DESTINATION ${CMAKE_INSTALL_MANDIR}
   FILES_MATCHING PATTERN "*.1")

@@ -17,6 +17,8 @@ set (opm-material_DEPS
   "dune-common REQUIRED"
   # valgrind client requests
   "Valgrind"
+  # Reaktoro modules
+  "Reaktoro REQUIRED"
   )
 
 find_package_deps(opm-material)
