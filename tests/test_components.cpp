@@ -62,6 +62,7 @@
 namespace Opm {
 namespace ComponentsTest {
 #include <opm/material/components/co2tables.inc>
+#include <opm/material/components/h2tables.inc>
 }}
 
 #include <dune/common/parallel/mpihelper.hh>
@@ -108,7 +109,7 @@ void testAllComponents()
     checkComponent<Opm::C10<Scalar>, Evaluation>();
     checkComponent<Opm::DNAPL<Scalar>, Evaluation>();
     checkComponent<Opm::H2O<Scalar>, Evaluation>();
-    checkComponent<Opm::H2<Scalar>, Evaluation>();
+    checkComponent<Opm::H2<Scalar, Opm::ComponentsTest::H2Tables>, Evaluation>();
     checkComponent<Opm::LNAPL<Scalar>, Evaluation>();
     checkComponent<Opm::Mesitylene<Scalar>, Evaluation>();
     checkComponent<Opm::N2<Scalar>, Evaluation>();
